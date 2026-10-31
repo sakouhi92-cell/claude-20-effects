@@ -36,7 +36,7 @@ Made by [@sakouhiwael](https://instagram.com/sakouhiwael) 💛 · Free · No edi
 git clone https://github.com/sakouhi92-cell/claude-20-effects ~/.claude/skills/fx
 ```
 
-On Windows (PowerShell), use `$HOME\.claude\skillsx` instead of `~/.claude/skills/fx`. Then restart Claude Code.
+On Windows (PowerShell), use `$HOME\.claude\skills\fx` instead of `~/.claude/skills/fx`. Then restart Claude Code.
 
 > Not sure how? Open Claude Code and paste: **"Install the skill from github.com/sakouhi92-cell/claude-20-effects into ~/.claude/skills/fx"**.
 
