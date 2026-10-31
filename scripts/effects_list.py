@@ -1,0 +1,23 @@
+"""The 20 effects: command -> short Darja description (shown under the command in the Claude intro)."""
+EFFECTS = {
+    "grid-dive": "حيط فيديوهات والكاميرا تغطس في وحدة",
+    "title-orbit": "عنوان ذهبي يدور على راسك",
+    "magnifying-lens": "لوبة زجاج تتعدّى عليك وتكبّر",
+    "portal": "حلقة ضو والكاميرا تتعدّى منها",
+    "clone-room": "نسخ منك يوقفو وراك",
+    "infinite-zoom": "فيديو في فيديو في فيديو… بلا نهاية",
+    "cube-spin": "الفيديو على مكعّب يدور",
+    "liquid-glass": "قطرة زجاج تولّي لوحة",
+    "screen-in-screen": "الفيديو يطلع في شاشة لابتوب",
+    "frame-break": "راسك يكسّر الإطار",
+    "tile-tunnel": "نفق مربّعات يوصلك للفيديو",
+    "depth-ui": "تطبيقات تطفو دايرتك",
+    "vertigo": "الخلفية تتمطّ وانت ثابت",
+    "phone-fan": "تيليفونات تتحلّ كيف الكارطة",
+    "shatter": "الفيديو يتكسّر كيف البلّور",
+    "spotlight": "ضوء مسرح يلوّج عليك",
+    "pull-back-reveal": "الكاميرا ترجع وتبان في المونتاج",
+    "ribbon-wrap": "شريط ذهبي يلتفّ عليك",
+    "zoom-through": "محادثة Claude والكاميرا تدخل للفيديو",
+    "head-pop-out": "راسك يقفز من الإطار",
+}

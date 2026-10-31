@@ -1,0 +1,7 @@
+numpy
+opencv-python-headless
+onnxruntime
+pillow
+fonttools
+arabic-reshaper
+python-bidi
