@@ -33,10 +33,15 @@ description: فيديوهات قصص stickman بالدارجة التونسية 
    يطلع MP4 فيه H.264 وAAC 48kHz، والصوت مظبوط على −14 LUFS. ما تكتبش فوق نسخة قديمة: v2، v3…
 6. **التسليم**: ابعث الـ MP4، ومعاه الكابشن (هوك + 2-3 سطور + CTA متاع START + تابعني للحلقة الجاية)، و5 لـ 8 هاشتاغات، واقتراح للغلاف (cover).
 
+## زوز ستايلات
+- **`toon` (الافتراضي للسكيتشات):** راس كبير، لبسة، ديكور (محل، بيت، بيرو)، لقطات قريبة، والجملة في الوسط كلمة بكلمة. المثال: `stories/skit01-soum-fil-message.json`. استعملو للكوميديا والحوارات.
+- **`line`:** stickman بالخطوط على خلفية بيضاء، مع كتابة في الفوق. المثال: `stories/ep01-sami-vs-ahmed.json`. استعملو للقصص اللي فيها برشا props (كراتن، فلوس، إشعارات).
+
 ## المحرّك (engine)
 
 | الملف | شنوّا يعمل |
 |---|---|
+| `engine/toon.js` | ستايل toon: الشخصيات بالراس الكبير، والوجوه، واللبسة، والديكورات، واللقطات (wide/close/medium)، والجملة في الوسط. |
 | `engine/player.html` + `engine/stickman.js` | يرسم كل frame من الوقت `t` برك (`drawFrame(t)`). الشخصيات والوضعيات (poses) والوجوه والـ props (emoji) والكتابة العربية RTL بخط Cairo والكاميرا والإشعارات والـ stamps. |
 | `engine/render.cjs` | Playwright + Chromium يصوّر frame بـ frame ويبعثها لـ ffmpeg. فيه `--sheet` للـ preview و`--out` للفيديو. |
 | `engine/audio.py` | يصنع الصوت بـ numpy: SFX (whoosh، pop، thud، ding، notif، fail، stamp…) وموسيقى خفيفة تتبدّل مع الـ mood متاع كل مشهد (happy / sad / tense). |

@@ -1,0 +1,256 @@
+{
+ "title": "السوم في الميساج",
+ "style": "toon",
+ "music": "playful",
+ "charScale": 1.15,
+ "watermark": "@sakouhiwael",
+ "set": {
+  "name": "shop",
+  "counter": {
+   "x": 0.7,
+   "w": 400
+  },
+  "sign": "محل سامي"
+ },
+ "cast": {
+  "sami": {
+   "name": "سامي",
+   "color": "#E5484D",
+   "outfit": "hoodie",
+   "acc": [
+    "cap"
+   ],
+   "x": 0.7,
+   "dir": -1
+  },
+  "mariem": {
+   "name": "مريم",
+   "color": "#3B82F6",
+   "outfit": "tee",
+   "acc": [
+    "bun"
+   ],
+   "x": 0.3,
+   "dir": 1
+  },
+  "ahmed": {
+   "name": "أحمد",
+   "color": "#25A244",
+   "outfit": "shirt",
+   "acc": [
+    "glasses",
+    "hair"
+   ],
+   "x": 0.3,
+   "dir": 1,
+   "show": false
+  }
+ },
+ "scenes": [
+  {
+   "dur": 2.4,
+   "shot": "wide",
+   "text": "كي تسأل على السوم… 😂",
+   "actors": {
+    "mariem": {
+     "pose": "point",
+     "hold": "👟"
+    },
+    "sami": {
+     "pose": "idle",
+     "face": "smug"
+    }
+   },
+   "line": {
+    "by": "mariem",
+    "text": "بقدّاش هاذي؟",
+    "t": 0.5
+   }
+  },
+  {
+   "dur": 2.0,
+   "shot": "close:sami",
+   "actors": {
+    "sami": {
+     "pose": "proud",
+     "face": "smug"
+    },
+    "mariem": {
+     "hold": null
+    }
+   },
+   "line": {
+    "by": "sami",
+    "text": "السوم في الميساج 😎",
+    "hl": [
+     "الميساج"
+    ]
+   }
+  },
+  {
+   "dur": 2.0,
+   "shot": "close:mariem",
+   "mood": "tense",
+   "actors": {
+    "mariem": {
+     "pose": "shock",
+     "face": "shock",
+     "mark": "!"
+    }
+   },
+   "line": {
+    "by": "mariem",
+    "text": "ما أنا قدّامك!",
+    "hl": [
+     "قدّامك!"
+    ]
+   }
+  },
+  {
+   "dur": 2.3,
+   "shot": "medium:sami",
+   "actors": {
+    "sami": {
+     "pose": "shrug",
+     "face": "smile"
+    }
+   },
+   "line": {
+    "by": "sami",
+    "text": "إيه… أما السوم في الميساج"
+   },
+   "zoom": 1.85
+  },
+  {
+   "dur": 2.4,
+   "shot": "close:mariem",
+   "mood": "tense",
+   "actors": {
+    "mariem": {
+     "pose": "phone",
+     "hold": "📱",
+     "face": "angry",
+     "mark": "anger"
+    }
+   },
+   "line": {
+    "by": "mariem",
+    "text": "باهي… بعثتلك: بقدّاش؟",
+    "hl": [
+     "بقدّاش؟"
+    ]
+   },
+   "sfx": [
+    {
+     "t": 1.6,
+     "s": "notif"
+    }
+   ]
+  },
+  {
+   "dur": 2.8,
+   "shot": "wide",
+   "mood": "happy",
+   "set": {
+    "name": "shop",
+    "counter": {
+     "x": 0.3,
+     "w": 400,
+     "tag": "👟 45 د"
+    },
+    "sign": "محل أحمد"
+   },
+   "actors": {
+    "sami": {
+     "show": false
+    },
+    "ahmed": {
+     "show": true,
+     "pose": "wave",
+     "face": "smile"
+    },
+    "mariem": {
+     "pose": "walk",
+     "dir": -1,
+     "move": [
+      1.05,
+      0.7
+     ],
+     "moveDur": 1.2,
+     "face": "smile",
+     "hold": null,
+     "mark": null
+    }
+   },
+   "line": {
+    "by": "mariem",
+    "text": "نشريها من عند أحمد… السوم مكتوب!",
+    "t": 1.1,
+    "hl": [
+     "مكتوب!"
+    ],
+    "y": 0.37
+   }
+  },
+  {
+   "dur": 2.2,
+   "shot": "close:sami",
+   "mood": "sad",
+   "actors": {
+    "sami": {
+     "show": true,
+     "pose": "shock",
+     "face": "shock",
+     "mark": "!?"
+    },
+    "ahmed": {
+     "show": false
+    },
+    "mariem": {
+     "show": false
+    }
+   },
+   "line": {
+    "by": "sami",
+    "text": "استنّى! السوم 45!",
+    "hl": [
+     "45!"
+    ]
+   },
+   "sfx": [
+    {
+     "t": 0.1,
+     "s": "scratch"
+    }
+   ]
+  },
+  {
+   "dur": 3.8,
+   "shot": "wide",
+   "mood": "happy",
+   "actors": {
+    "sami": {
+     "pose": "sit",
+     "face": "sad",
+     "mark": "sweat",
+     "x": 0.46
+    }
+   },
+   "text": "السوم في الميساج = حريف ضايع",
+   "hl": "اكتب السوم ✅",
+   "end": {
+    "cta": "START",
+    "sub": "وتابعني… كل نهار غلطة جديدة متاع سامي 😂",
+    "handle": "@sakouhiwael",
+    "t": 0.6
+   },
+   "set": {
+    "name": "shop",
+    "counter": {
+     "x": 0.78,
+     "w": 330
+    }
+   }
+  }
+ ]
+}

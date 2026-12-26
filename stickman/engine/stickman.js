@@ -106,7 +106,7 @@ function actorX(sc, id, tt) {
     const d = s.moveDur || sc.dur;
     return lerp(s.move[0], s.move[1], eio((tt - (s.moveAt || 0)) / d)) * W;
   }
-  if (s.prevX !== undefined && s.prevX !== s.x) return lerp(s.prevX, s.x, eio(tt / 0.5)) * W;
+  if (s.prevX !== undefined && s.prevX !== s.x && !sc.shot) return lerp(s.prevX, s.x, eio(tt / 0.5)) * W;   // shot cuts jump
   return s.x * W;
 }
 function sceneAt(t) {
@@ -481,6 +481,7 @@ function captionDraw(sc, tt) {
 function textAt(sc) { return sc.textAt ?? (sc.i === 0 ? -0.35 : 0.04); }
 
 function badgeDraw() {
+  if (S.watermark) { g.save(); g.globalAlpha = 0.55; g.direction = 'ltr'; g.textAlign = 'left'; g.textBaseline = 'middle'; setFont(30, 800); g.fillStyle = PAL.ink; g.fillText(S.watermark, 60, 265); g.restore(); }
   if (!S.badge) return;
   setFont(36, 800);
   const w = g.measureText(S.badge).width + 46;
@@ -499,6 +500,9 @@ function endDraw(sc, tt, capBottom) {
     const { lines, size } = fitLines(e.sub, 860, 50, 800, 3);
     if (l1 >= 0) {
       g.save(); g.globalAlpha = clamp(l1 / 0.3);
+      setFont(size, 800);
+      const pw = Math.max(...lines.map(l => g.measureText(l).width)) + 70, ph = lines.length * size * 1.3 + 30;
+      g.fillStyle = 'rgba(255,255,255,.9)'; roundRect(W / 2 - pw / 2, below - 6, pw, ph, 24); g.fill();
       lines.forEach((l, i) => rtlText(l, W / 2, below + 8 + i * size * 1.3 + size * 0.5 + (1 - eo(l1 / 0.35)) * 20, size, PAL.ink, 800));
       g.restore();
     }
@@ -532,6 +536,7 @@ function endDraw(sc, tt, capBottom) {
 
 // ---------- camera ----------
 function camFor(sc) {
+  if (sc.shot) return shotCam(sc);
   if (sc.cam) return { x: (sc.cam.x ?? 0.5) * W, y: sc.cam.y ?? H / 2, z: sc.cam.z ?? 1 };
   if (sc.focus && sc.state[sc.focus]) {
     const st = sc.state[sc.focus], z = sc.zoom || 1.16;
@@ -542,6 +547,7 @@ function camFor(sc) {
   return { x: W / 2, y: H / 2, z: sc.zoom || 1 };
 }
 function camera(sc, tt) {
+  if (sc.shot || sc.hardCut) { const c = camFor(sc); return { x: c.x, y: c.y, z: c.z * (1 + 0.018 * eo(tt / sc.dur)) }; }
   const prev = sc.i > 0 ? camFor(S.scenes[sc.i - 1]) : camFor(sc);
   const cur = camFor(sc);
   const k = eio(tt / 0.45);
@@ -569,9 +575,11 @@ window.drawFrame = function (t) {
   const cam = camera(sc, tt);
   g.save();
   g.translate(W / 2 + sx, H / 2 + sy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
-  // floor
-  g.strokeStyle = PAL.ink; g.lineWidth = 6; g.lineCap = 'round';
-  g.beginPath(); g.moveTo(-400, FLOOR + 14); g.lineTo(W + 400, FLOOR + 14); g.stroke();
+  // set (toon) or plain floor line
+  if (!(typeof drawSet === 'function' && drawSet(sc))) {
+    g.strokeStyle = PAL.ink; g.lineWidth = 6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-400, FLOOR + 14); g.lineTo(W + 400, FLOOR + 14); g.stroke();
+  }
   if (sc.split) {
     g.save(); g.setLineDash([22, 22]); g.strokeStyle = PAL.muted; g.lineWidth = 5;
     g.beginPath(); g.moveTo(W / 2, 760); g.lineTo(W / 2, FLOOR - 10); g.stroke(); g.restore();
@@ -584,7 +592,7 @@ window.drawFrame = function (t) {
     const st = sc.state[id];
     if (!st.show) continue;
     const alpha = sc.focus && sc.focus !== id && sc.dim !== false ? 0.3 : 1;
-    pos[id] = drawStickman(c, st, sc, tt, t, alpha);
+    pos[id] = (S.style === 'toon' ? drawToon : drawStickman)(c, st, sc, tt, t, alpha);
     if (st.label || sc.labels) {
       const c2 = S.cast[id];
       setFont(40, 800); const w = g.measureText(c2.name || id).width + 44;
@@ -594,6 +602,7 @@ window.drawFrame = function (t) {
       g.restore();
     }
   }
+  if (typeof drawSetFront === 'function') drawSetFront(sc);
   for (const p of sc.ownProps) if (!p.behind) propDraw(p, sc, tt, false);
   for (const sp of sc.stamps || []) stampDraw(sp, sc, tt);
   g.restore();
@@ -607,6 +616,7 @@ window.drawFrame = function (t) {
   // UI layer (no camera)
   badgeDraw();
   const capBottom = captionDraw(sc, tt);
+  if (typeof lineDraw === 'function') lineDraw(sc, tt);
   const toS = (x, y) => [W / 2 + sx + (x - cam.x) * cam.z, H / 2 + sy + (y - cam.y) * cam.z];
   for (const [id] of Object.entries(S.cast)) {
     const st = sc.state[id];
@@ -618,7 +628,7 @@ window.drawFrame = function (t) {
   for (const cd of sc.cards || []) cardsDraw(cd, sc, tt, capBottom + 24);
   endDraw(sc, tt, capBottom);
   // scene transition: quick white wipe flash at cuts
-  if (sc.i > 0 && tt < 0.08 && sc.cut !== false) { g.fillStyle = '#fff'; g.globalAlpha = 0.35 * (1 - tt / 0.08); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (sc.i > 0 && tt < 0.08 && sc.cut !== false && !sc.shot) { g.fillStyle = '#fff'; g.globalAlpha = 0.35 * (1 - tt / 0.08); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 };
 
 // ---------- audio events (single source of timing truth) ----------
@@ -627,7 +637,8 @@ function buildEvents(st) {
   const add = (t, s, v = 1) => ev.push({ t: +t.toFixed(3), s, v });
   for (const sc of st.scenes) {
     const T = sc.t0;
-    if (sc.i > 0 && sc.cut !== false) add(T, 'whoosh', 0.55);
+    if (sc.i > 0 && sc.cut !== false && !sc.shot) add(T, 'whoosh', 0.55);
+    if (sc.line && typeof lineTimes === 'function') lineTimes(sc).forEach(tc => add(T + tc, 'blip', 0.42));
     if (sc.text) add(T + Math.max(0, textAt(sc)), 'pop', 0.5);
     if (sc.hl) add(T + (sc.hlAt ?? 0.35), 'pop2', 0.7);
     for (const p of sc.ownProps) {
