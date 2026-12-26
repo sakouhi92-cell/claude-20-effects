@@ -652,6 +652,7 @@ window.drawFrame = function (t) {
     bubbleDraw(st.say, hx, hy - jumpy, pos[id].hr * cam.z, st.dir || 1, tt - (st.sayAt ?? 0.25), S.cast[id].color, capBottom + 18);
   }
   for (const cd of sc.cards || []) cardsDraw(cd, sc, tt, capBottom + 24);
+  if (sc.phone && typeof phoneDraw === 'function') phoneDraw(sc, tt);
   endDraw(sc, tt, capBottom);
   // scene transition: quick white wipe flash at cuts
   if (sc.i > 0 && tt < 0.08 && sc.cut !== false && !sc.shot && !SMOOTH()) { g.fillStyle = '#fff'; g.globalAlpha = 0.35 * (1 - tt / 0.08); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
@@ -670,6 +671,11 @@ function buildEvents(st) {
     }
     if (sc.line && typeof lineTimes === 'function') lineTimes(sc).forEach(tc => add(T + tc, 'blip', 0.42));
     if (sc.text) add(T + Math.max(0, textAt(sc)), 'pop', 0.5);
+    if (sc.phone) {
+      const prevPh = sc.i > 0 && st.scenes[sc.i - 1].phone;
+      if (!prevPh) add(T + (sc.phone.t ?? 0.2), 'swish', 0.5);
+      (sc.phone.items || []).forEach((it, k) => add(T + (it.t ?? (sc.phone.t ?? 0.2) + 0.35 + k * 0.45), it.sfx || 'notif', 0.55));
+    }
     if (sc.hl) add(T + (sc.hlAt ?? 0.35), 'pop2', 0.7);
     for (const p of sc.ownProps) {
       const n = p.n || 1, anim = p.anim || 'pop', gap = p.gap ?? (anim === 'rain' ? 0.13 : 0.2);

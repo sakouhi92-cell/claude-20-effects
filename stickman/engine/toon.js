@@ -377,8 +377,12 @@ function drawSet(sc, tt = 0) {
     g.fillStyle = '#BFE3F7'; g.strokeStyle = PAL.ink; g.lineWidth = 7; roundRect(wx - 150, 560, 300, 330, 14); g.fill(); g.stroke();
     g.fillStyle = '#fff'; for (const [cx2, cy2] of [[wx - 60, 660], [wx + 50, 740]]) { g.beginPath(); g.ellipse(cx2, cy2, 50, 20, 0, 0, 7); g.fill(); }
     g.beginPath(); g.moveTo(wx, 560); g.lineTo(wx, 890); g.moveTo(wx - 150, 725); g.lineTo(wx + 150, 725); g.stroke();
-    g.fillStyle = '#F7D7A0'; roundRect(150, 640, 170, 130, 8); g.fill(); g.stroke();   // picture
-    g.fillStyle = '#E5484D'; g.beginPath(); g.arc(235, 705, 32, 0, 7); g.fill();
+    g.fillStyle = '#CFEAF7'; roundRect(150, 640, 170, 130, 8); g.fill();               // picture: hills + sun
+    g.save(); roundRect(150, 640, 170, 130, 8); g.clip();
+    g.fillStyle = '#FFD23F'; g.beginPath(); g.arc(285, 672, 16, 0, 7); g.fill();
+    g.fillStyle = '#7CC98B'; g.beginPath(); g.moveTo(140, 780); g.quadraticCurveTo(200, 690, 260, 780); g.fill();
+    g.fillStyle = '#4FAE67'; g.beginPath(); g.moveTo(210, 780); g.quadraticCurveTo(275, 705, 335, 780); g.fill();
+    g.restore(); g.strokeStyle = PAL.ink; g.lineWidth = 7; roundRect(150, 640, 170, 130, 8); g.stroke();
   }
   const shops = o.name === 'shop' ? (o.shops || [{ x0: 0, sign: o.sign }]) : [{ x0: 0 }];
   for (const shp of shops) {
@@ -440,8 +444,9 @@ function shotCam(sc, tt) {
   }
   const st = sc.state[id], c = S.cast[id];
   const ax = (st.move ? st.move[1] : st.x) * W, hy = toonHeadY(c, st);
-  if (kind === 'close') { const z = sc.zoom || 2.15; return { x: ax + (st.dir || 1) * 30, y: hy + (H / 2 - 0.40 * H) / z, z }; }
-  if (kind === 'medium') { const z = sc.zoom || 1.5; return { x: ax, y: hy + (H / 2 - 0.36 * H) / z, z }; }
+  const ox = -(sc.offX || 0) * W;                 // offX: put the character left (-) or right (+) of centre
+  if (kind === 'close') { const z = sc.zoom || 2.15; return { x: ax + (st.dir || 1) * 30 + ox / z, y: hy + (H / 2 - 0.40 * H) / z, z }; }
+  if (kind === 'medium') { const z = sc.zoom || 1.5; return { x: ax + ox / z, y: hy + (H / 2 - 0.36 * H) / z, z }; }
   if (kind === 'two') {
     const ids = Object.keys(sc.state).filter(k => sc.state[k].show);
     const xs = ids.map(k => (sc.state[k].move ? sc.state[k].move[1] : sc.state[k].x) * W);
@@ -449,4 +454,66 @@ function shotCam(sc, tt) {
     return { x: mid, y: hy + (H / 2 - 0.40 * H) / z, z };
   }
   return { x: W / 2, y: H / 2, z: 1 };
+}
+
+
+// ---------- phone screen overlay (screen space) ----------
+// sc.phone = { title, sub, x, y, w, h, t, items: [{ text, t, tag: "ok"|"no", side: "me"|"them" }] }
+function phoneDraw(sc, tt) {
+  const ph = sc.phone, prev = sc.i > 0 && S.scenes[sc.i - 1].phone, next = S.scenes[sc.i + 1] && S.scenes[sc.i + 1].phone;
+  const t0 = ph.t ?? 0.2, li = tt - (prev ? -1 : t0);
+  if (li < 0) return;
+  const pw = ph.w || 470, phh = ph.h || 700;
+  const cx = (ph.x ?? 0.72) * W, top = (ph.y ?? 0.2) * H;
+  const enter = prev ? 1 : spring(li, 2.2, 8);
+  const exit = next ? 1 : 1 - eio(clamp((tt - (sc.dur - 0.28)) / 0.28));
+  g.save();
+  g.globalAlpha = clamp(li / 0.12) * exit;
+  g.translate(cx, top + phh / 2 + (1 - clamp(enter)) * 900 + (1 - exit) * 120);
+  g.rotate(rad((1 - clamp(enter)) * 8 + (ph.rot ?? 0)));
+  const X = -pw / 2, Y = -phh / 2;
+  g.shadowColor = 'rgba(0,0,0,.28)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+  g.fillStyle = PAL.ink; roundRect(X, Y, pw, phh, 64); g.fill();
+  g.shadowColor = 'transparent';
+  const sx = X + 16, sy = Y + 16, sw = pw - 32, sh = phh - 32;
+  g.save(); roundRect(sx, sy, sw, sh, 50); g.clip();
+  g.fillStyle = '#F4F5F7'; g.fillRect(sx, sy, sw, sh);
+  // header
+  const hc = ph.color || '#3B82F6', hh = ph.sub ? 150 : 118;
+  g.fillStyle = hc; g.fillRect(sx, sy, sw, hh);
+  rtlText(ph.title || '', sx + sw / 2, sy + 72, 44, '#fff', 900);
+  if (ph.sub) rtlText(ph.sub, sx + sw / 2, sy + 122, 30, 'rgba(255,255,255,.9)', 700);
+  // rows
+  let y = sy + hh + 26;
+  (ph.items || []).forEach((it, k) => {
+    const lt = tt - (it.t ?? t0 + 0.35 + k * 0.45); if (lt < 0 && !(prev && it.keep)) return;
+    const kk = it.keep && prev ? 1 : spring(lt, 2.4, 8);
+    const rowH = it.h || 104, them = it.side === 'them';
+    const rw = it.side ? sw * 0.78 : sw - 40;
+    const rx = it.side ? (them ? sx + 20 : sx + sw - 20 - rw) : sx + 20;
+    g.save(); g.globalAlpha = clamp((it.keep && prev ? 1 : lt) / 0.1);
+    g.translate(rx + rw / 2, y + rowH / 2); g.scale(0.85 + 0.15 * clamp(kk), 0.85 + 0.15 * clamp(kk)); g.translate(-(rx + rw / 2), -(y + rowH / 2));
+    g.fillStyle = it.bg || (them ? '#FFFFFF' : it.side ? '#DCF3E3' : '#FFFFFF');
+    g.strokeStyle = 'rgba(22,24,29,.10)'; g.lineWidth = 3;
+    roundRect(rx, y, rw, rowH, 26); g.fill(); g.stroke();
+    let tx = rx + rw / 2;
+    if (it.tag) {
+      const col = it.tag === 'no' ? PAL.red : PAL.green;
+      g.fillStyle = col; g.beginPath(); g.arc(rx + 50, y + rowH / 2, 26, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#fff'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath();
+      if (it.tag === 'no') { g.moveTo(rx + 40, y + rowH / 2 - 10); g.lineTo(rx + 60, y + rowH / 2 + 10); g.moveTo(rx + 60, y + rowH / 2 - 10); g.lineTo(rx + 40, y + rowH / 2 + 10); }
+      else { g.moveTo(rx + 38, y + rowH / 2); g.lineTo(rx + 47, y + rowH / 2 + 10); g.lineTo(rx + 63, y + rowH / 2 - 10); }
+      g.stroke();
+      tx = rx + 40 + (rw - 40) / 2;
+    }
+    let fs = it.size || ph.size || 38; const avail = rw - (it.tag ? 110 : 44);
+    setFont(fs, 800); while (fs > 24 && g.measureText(it.text).width > avail) { fs -= 2; setFont(fs, 800); }
+    rtlText(it.text, tx, y + rowH / 2 + 2, fs, PAL.ink, 800);
+    g.restore();
+    y += rowH + 18;
+  });
+  g.restore();
+  // notch
+  g.fillStyle = PAL.ink; roundRect(-60, Y + 22, 120, 30, 15); g.fill();
+  g.restore();
 }

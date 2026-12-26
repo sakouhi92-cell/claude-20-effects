@@ -1,0 +1,353 @@
+{
+ "title": "كيفاش تلقى منتوج فيه طلب في تونس",
+ "style": "toon",
+ "camera": "smooth",
+ "motionBlur": 4,
+ "charScale": 1.15,
+ "captionY": 300,
+ "badge": "الحلقة 2",
+ "watermark": "@sakouhiwael",
+ "set": {
+  "name": "room"
+ },
+ "cast": {
+  "sami": {
+   "name": "سامي",
+   "color": "#E5484D",
+   "outfit": "hoodie",
+   "acc": [
+    "cap"
+   ],
+   "x": 0.66,
+   "dir": -1
+  },
+  "ahmed": {
+   "name": "أحمد",
+   "color": "#25A244",
+   "outfit": "shirt",
+   "acc": [
+    "glasses",
+    "hair"
+   ],
+   "x": 0.3,
+   "dir": 1,
+   "show": false
+  }
+ },
+ "scenes": [
+  {
+   "dur": 3.4,
+   "shot": "medium:sami",
+   "mood": "sad",
+   "text": "شريت سلعة تعجبني…",
+   "hl": "وحتى حد ما سأل عليها؟",
+   "hlAt": 0.5,
+   "actors": {
+    "sami": {
+     "pose": "sit",
+     "face": "sad",
+     "mark": "sweat",
+     "markAt": 0.6
+    }
+   },
+   "props": [
+    {
+     "e": "📦",
+     "at": "sami",
+     "dx": 70,
+     "anim": "rain",
+     "n": 12,
+     "perRow": 4,
+     "size": 120,
+     "t": 0.0,
+     "gap": 0.09,
+     "keep": true,
+     "behind": true
+    }
+   ],
+   "line": {
+    "by": "sami",
+    "text": "علاش ما تبيعش؟! 😭",
+    "t": 1.6,
+    "y": 0.66
+   },
+   "zoom": 1.45,
+   "textSize": 76,
+   "hlSize": 66
+  },
+  {
+   "dur": 3.0,
+   "shot": "wide",
+   "camX": 0.46,
+   "mood": "sad",
+   "actors": {
+    "ahmed": {
+     "show": true,
+     "pose": "walk",
+     "move": [
+      -0.2,
+      0.3
+     ],
+     "moveDur": 1.4,
+     "face": "smile"
+    },
+    "sami": {
+     "face": "worried",
+     "mark": null
+    }
+   },
+   "line": {
+    "by": "ahmed",
+    "text": "عجبتك إنت… أما الناس؟",
+    "hl": [
+     "الناس؟"
+    ],
+    "t": 1.0,
+    "y": 0.36
+   }
+  },
+  {
+   "dur": 2.4,
+   "shot": "close:sami",
+   "camMove": 0.6,
+   "actors": {
+    "sami": {
+     "pose": "shrug",
+     "face": "worried",
+     "mark": "?",
+     "markAt": 0.3
+    },
+    "ahmed": {
+     "pose": "idle"
+    }
+   },
+   "line": {
+    "by": "sami",
+    "text": "وكيفاش نعرف؟ 🤔",
+    "t": 0.3
+   }
+  },
+  {
+   "dur": 3.0,
+   "shot": "medium:ahmed",
+   "zoom": 1.7,
+   "mood": "happy",
+   "actors": {
+    "ahmed": {
+     "pose": "count",
+     "face": "smile"
+    },
+    "sami": {
+     "mark": null
+    }
+   },
+   "line": {
+    "by": "ahmed",
+    "text": "3 حاجات… تقلّك يبيع ولا لا",
+    "hl": [
+     "3"
+    ],
+    "t": 0.35
+   }
+  },
+  {
+   "dur": 3.6,
+   "shot": "close:ahmed",
+   "offX": -0.24,
+   "mood": "happy",
+   "actors": {
+    "ahmed": {
+     "pose": "phone",
+     "hold": "📱",
+     "face": "focus"
+    }
+   },
+   "phone": {
+    "title": "🔎 مكتبة الإعلانات",
+    "sub": "البلاد: تونس 🇹🇳",
+    "x": 0.73,
+    "w": 480,
+    "t": 0.15,
+    "items": [
+     {
+      "text": "نفس المنتوج: 6 إعلانات",
+      "t": 0.7
+     },
+     {
+      "text": "يدور من 3 شهور",
+      "tag": "ok",
+      "t": 1.3
+     }
+    ],
+    "h": 740
+   },
+   "line": {
+    "by": "ahmed",
+    "text": "يشهرو فيه من شهور؟ | علامة باهية ✅",
+    "hl": [
+     "باهية"
+    ],
+    "t": 1.4
+   }
+  },
+  {
+   "dur": 3.4,
+   "shot": "close:ahmed",
+   "offX": -0.24,
+   "mood": "happy",
+   "actors": {
+    "ahmed": {
+     "face": "smile"
+    }
+   },
+   "phone": {
+    "title": "💬 الكومنتارات",
+    "x": 0.73,
+    "w": 480,
+    "color": "#8B5CF6",
+    "items": [
+     {
+      "text": "بقدّاش؟ 😍",
+      "side": "them",
+      "t": 0.2
+     },
+     {
+      "text": "توصلوها لصفاقس؟",
+      "side": "them",
+      "t": 0.6
+     },
+     {
+      "text": "نحب وحدة!",
+      "side": "them",
+      "t": 1.0
+     }
+    ],
+    "h": 740
+   },
+   "line": {
+    "by": "ahmed",
+    "text": "الناس تسأل بقدّاش؟ هاو الطلب!",
+    "hl": [
+     "الطلب!"
+    ],
+    "t": 1.1
+   }
+  },
+  {
+   "dur": 3.2,
+   "shot": "close:ahmed",
+   "offX": -0.24,
+   "mood": "happy",
+   "actors": {
+    "ahmed": {
+     "pose": "pointUp",
+     "hold": null,
+     "face": "grin"
+    }
+   },
+   "phone": {
+    "title": "📦 التجربة",
+    "x": 0.73,
+    "w": 480,
+    "color": "#25A244",
+    "items": [
+     {
+      "text": "5 قطع برك",
+      "tag": "ok",
+      "t": 0.3
+     },
+     {
+      "text": "فيديو + إعلان صغير",
+      "tag": "ok",
+      "t": 0.8
+     }
+    ],
+    "h": 740
+   },
+   "line": {
+    "by": "ahmed",
+    "text": "وبعد… | جرّب بـ 5 قطع برك",
+    "hl": [
+     "5"
+    ],
+    "t": 0.9
+   }
+  },
+  {
+   "dur": 3.2,
+   "shot": "close:sami",
+   "offX": 0.24,
+   "mood": "tense",
+   "camMove": 0.7,
+   "actors": {
+    "sami": {
+     "pose": "phone",
+     "hold": "📱",
+     "face": "shock",
+     "mark": "!?",
+     "markAt": 1.6
+    }
+   },
+   "phone": {
+    "title": "🔎 مكتبة الإعلانات",
+    "sub": "سلعتي 😬",
+    "x": 0.26,
+    "w": 480,
+    "t": 0.35,
+    "items": [
+     {
+      "text": "0 إعلانات",
+      "tag": "no",
+      "t": 0.9,
+      "sfx": "fail"
+     },
+     {
+      "text": "0 كومنتارات",
+      "tag": "no",
+      "t": 1.4,
+      "sfx": "fail"
+     }
+    ],
+    "h": 740
+   },
+   "line": {
+    "by": "sami",
+    "text": "ما فمّا | حتى إعلان! 😳",
+    "t": 1.6,
+    "hl": [
+     "إعلان!"
+    ]
+   }
+  },
+  {
+   "dur": 4.4,
+   "shot": "wide",
+   "zoom": 1.15,
+   "floorAt": 0.93,
+   "camX": 0.5,
+   "mood": "happy",
+   "camMove": 0.8,
+   "actors": {
+    "sami": {
+     "pose": "facepalm",
+     "hold": null,
+     "face": "sad",
+     "mark": "sweat",
+     "markAt": 0.4
+    },
+    "ahmed": {
+     "pose": "pointUp",
+     "face": "smile"
+    }
+   },
+   "text": "قبل ما تشري… شوف الطلب",
+   "hl": "إعلانات + كومنتارات + 5 قطع ✅",
+   "end": {
+    "cta": "START",
+    "sub": "وتابعني… الحلقة الجاية: كيفاش تجاوب على «بقدّاش؟» وتبيع",
+    "handle": "@sakouhiwael",
+    "t": 0.8
+   }
+  }
+ ]
+}
