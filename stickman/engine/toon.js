@@ -242,6 +242,16 @@ function drawToon(c, st, sc, tt, tAbs, alpha) {
   const s = toonScale(c, st), dir = st.dir || 1;
   let pose = toonGetPose(st.pose, tt + strSeed(c.id) * 0.01);
   if (sc.i > 0 && st.prevPose && st.prevPose !== st.pose && tt < 0.22) pose = blendPose(toonGetPose(st.prevPose, sc.dur), pose, eio(tt / 0.22));
+  const talk = isTalking(sc, c.id, tt);
+  {
+    const sw = Math.sin((tAbs + strSeed(c.id) * 0.13) * 1.4);
+    pose = Object.assign({}, pose, { lean: (pose.lean || 0) + sw * 1.6, head: (pose.head || 0) + Math.sin(tAbs * 1.1 + strSeed(c.id)) * 2 });
+    if (talk > 0) {
+      const gs = Math.sin(tt * 6.5 + strSeed(c.id));
+      pose.head += Math.sin(tt * 9) * 4;
+      if (!st.hold && !['phone', 'facepalm', 'think'].includes(st.pose)) pose.aF = [pose.aF[0] + 14 * gs, pose.aF[1] + 10 * gs];
+    }
+  }
   const x = actorX(sc, c.id, tt);
   const L = k => TN[k] * s;
   const fF = limb2(0, 0, pose.lF, dir, L('lu'), L('ll'))[1], fB = limb2(0, 0, pose.lB, dir, L('lu'), L('ll'))[1];
@@ -281,7 +291,6 @@ function drawToon(c, st, sc, tt, tAbs, alpha) {
   toonTorso(c, hip, up, side, s);
   g.fillStyle = SKIN; g.strokeStyle = ink; g.lineWidth = TN.ol * s;
   g.beginPath(); g.arc(hc[0], hc[1], hr, 0, 7); g.fill(); g.stroke();
-  const talk = isTalking(sc, c.id, tt);
   toonFace(hc, hr, dir, st.face || (talk && st.talkFace) || pose.face, talk, tAbs, strSeed(c.id), pose.head);
   toonHead(c, hc, hr, dir, TN.ol * s);
   const [eF, hF] = limb2(shF[0], shF[1], pose.aF, dir, L('au'), L('al'));
@@ -349,17 +358,18 @@ function drawShelf(x, y, w, items) {
     else if (it === 'gap') cx += 60;
   }
 }
-function drawSet(sc) {
+function drawSet(sc, tt = 0) {
   const o = setOpt(sc); if (!o) return false;
   const pal = {
     shop: ['#F3EFE7', '#E3DCCD', '#D6CDBB'], room: ['#E8F0F3', '#D7E3E8', '#CBB89D'], office: ['#EEF0F4', '#DDE1E8', '#B9C0CC'],
   }[o.name] || ['#F3EFE7', '#E3DCCD', '#D6CDBB'];
-  g.fillStyle = pal[0]; g.fillRect(-900, -900, W + 1800, FLOOR + 900);
+  const XR = W * 4;
+  g.fillStyle = pal[0]; g.fillRect(-900, -900, XR + 900, FLOOR + 900);
   if (o.name !== 'room') {                                  // bricks
     g.strokeStyle = 'rgba(22,24,29,.07)'; g.lineWidth = 3;
     for (let row = 0, y = 260; y < FLOOR - 30; row++, y += 66) {
-      g.beginPath(); g.moveTo(-900, y); g.lineTo(W + 900, y); g.stroke();
-      for (let x = -900 + (row % 2) * 80; x < W + 900; x += 160) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 66); g.stroke(); }
+      g.beginPath(); g.moveTo(-900, y); g.lineTo(XR, y); g.stroke();
+      for (let x = -900 + (row % 2) * 80; x < XR; x += 160) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 66); g.stroke(); }
     }
   }
   if (o.name === 'room') {
@@ -370,26 +380,36 @@ function drawSet(sc) {
     g.fillStyle = '#F7D7A0'; roundRect(150, 640, 170, 130, 8); g.fill(); g.stroke();   // picture
     g.fillStyle = '#E5484D'; g.beginPath(); g.arc(235, 705, 32, 0, 7); g.fill();
   }
-  for (const lx of o.lamps ?? [0.36, 0.76]) drawLamp(lx * W, o.name === 'room' ? 420 : 470);
-  if (o.name === 'shop') {
-    drawShelf(40, 930, 330, ['box', 'plant', 'box2']);
-    drawShelf(W - 380, 930, 340, ['shoe', 'box', 'bag']);
-    if (o.sign && (!sc.shot || String(sc.shot).startsWith('wide'))) {
-      setFont(46, 900); const tw = g.measureText(o.sign).width + 70;
-      g.fillStyle = PAL.ink; roundRect(W / 2 - tw / 2, 650, tw, 86, 18); g.fill();
-      rtlText(o.sign, W / 2, 695, 46, PAL.accent, 900);
+  const shops = o.name === 'shop' ? (o.shops || [{ x0: 0, sign: o.sign }]) : [{ x0: 0 }];
+  for (const shp of shops) {
+    const ox = (shp.x0 || 0) * W;
+    for (const lx of shp.lamps ?? o.lamps ?? [0.36, 0.76]) drawLamp(ox + lx * W, o.name === 'room' ? 420 : 470);
+    if (o.name !== 'shop') continue;
+    if (shp.x0) {                                   // wall pillar between two shops
+      g.fillStyle = '#D9D2C3'; g.strokeStyle = PAL.ink; g.lineWidth = 6;
+      g.fillRect(ox - 70, -900, 70, FLOOR + 900); g.beginPath(); g.moveTo(ox - 70, -900); g.lineTo(ox - 70, FLOOR); g.moveTo(ox, -900); g.lineTo(ox, FLOOR); g.stroke();
+    }
+    drawShelf(ox + 40, 930, 330, shp.left || ['box', 'plant', 'box2']);
+    drawShelf(ox + W - 380, 930, 340, shp.right || ['shoe', 'box', 'bag']);
+    if (shp.sign && (SMOOTH() || !sc.shot || String(sc.shot).startsWith('wide'))) {
+      setFont(46, 900); const tw = g.measureText(shp.sign).width + 70;
+      const sx3 = shp.signX !== undefined ? shp.signX * W : ox + W / 2, sy3 = shp.signY ?? 690;
+      g.save(); if (sc.end) g.globalAlpha = 1 - clamp(tt / 0.4);       // make room for the end card
+      g.fillStyle = PAL.ink; roundRect(sx3 - tw / 2, sy3, tw, 86, 18); g.fill();
+      rtlText(shp.sign, sx3, sy3 + 45, 46, PAL.accent, 900);
+      g.restore();
     }
   }
   if (o.name === 'office') {
     drawShelf(60, 900, 300, ['box2', 'plant']);
   }
   // baseboard + floor
-  g.fillStyle = pal[1]; g.fillRect(-900, FLOOR - 28, W + 1800, 28);
-  g.strokeStyle = PAL.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(-900, FLOOR - 28); g.lineTo(W + 900, FLOOR - 28); g.stroke();
-  g.fillStyle = pal[2]; g.fillRect(-900, FLOOR, W + 1800, 1200);
-  g.beginPath(); g.moveTo(-900, FLOOR); g.lineTo(W + 900, FLOOR); g.stroke();
+  g.fillStyle = pal[1]; g.fillRect(-900, FLOOR - 28, XR + 900, 28);
+  g.strokeStyle = PAL.ink; g.lineWidth = 5; g.beginPath(); g.moveTo(-900, FLOOR - 28); g.lineTo(XR, FLOOR - 28); g.stroke();
+  g.fillStyle = pal[2]; g.fillRect(-900, FLOOR, XR + 900, 1200);
+  g.beginPath(); g.moveTo(-900, FLOOR); g.lineTo(XR, FLOOR); g.stroke();
   g.strokeStyle = 'rgba(22,24,29,.08)'; g.lineWidth = 4;
-  for (let y = FLOOR + 70; y < FLOOR + 700; y += 90) { g.beginPath(); g.moveTo(-900, y); g.lineTo(W + 900, y); g.stroke(); }
+  for (let y = FLOOR + 70; y < FLOOR + 700; y += 90) { g.beginPath(); g.moveTo(-900, y); g.lineTo(XR, y); g.stroke(); }
   return true;
 }
 // things in front of the characters (counter, desk)
@@ -411,9 +431,13 @@ function drawSetFront(sc) {
 }
 
 // ---------- camera shots ----------
-function shotCam(sc) {
+function shotCam(sc, tt) {
   const [kind, id] = String(sc.shot).split(':');
-  if (kind === 'wide' || !id || !sc.state[id]) { const z = sc.zoom || 1.3; return { x: W / 2 + (sc.panX || 0) * W, y: FLOOR - 0.27 * H / z, z }; }
+  if (kind === 'wide' || !id || !sc.state[id]) { const z = sc.zoom || 1.3; return { x: (sc.camX ?? 0.5) * W, y: FLOOR - ((sc.floorAt ?? 0.77) - 0.5) * H / z, z }; }
+  if (kind === 'track') {                          // follow a walking character
+    const z = sc.zoom || 1.3, st = sc.state[id];
+    return { x: actorX(sc, id, tt ?? sc.dur) + (sc.trackDx ?? 0.22) * W * (st.dir || 1), y: FLOOR - 0.27 * H / z, z };
+  }
   const st = sc.state[id], c = S.cast[id];
   const ax = (st.move ? st.move[1] : st.x) * W, hy = toonHeadY(c, st);
   if (kind === 'close') { const z = sc.zoom || 2.15; return { x: ax + (st.dir || 1) * 30, y: hy + (H / 2 - 0.40 * H) / z, z }; }

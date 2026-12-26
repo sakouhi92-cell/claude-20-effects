@@ -106,7 +106,7 @@ function actorX(sc, id, tt) {
     const d = s.moveDur || sc.dur;
     return lerp(s.move[0], s.move[1], eio((tt - (s.moveAt || 0)) / d)) * W;
   }
-  if (s.prevX !== undefined && s.prevX !== s.x && !sc.shot) return lerp(s.prevX, s.x, eio(tt / 0.5)) * W;   // shot cuts jump
+  if (s.prevX !== undefined && s.prevX !== s.x && (!sc.shot || SMOOTH())) return lerp(s.prevX, s.x, eio(tt / 0.5)) * W;   // shot cuts jump
   return s.x * W;
 }
 function sceneAt(t) {
@@ -535,8 +535,8 @@ function endDraw(sc, tt, capBottom) {
 }
 
 // ---------- camera ----------
-function camFor(sc) {
-  if (sc.shot) return shotCam(sc);
+function camFor(sc, tt) {
+  if (sc.shot) return shotCam(sc, tt);
   if (sc.cam) return { x: (sc.cam.x ?? 0.5) * W, y: sc.cam.y ?? H / 2, z: sc.cam.z ?? 1 };
   if (sc.focus && sc.state[sc.focus]) {
     const st = sc.state[sc.focus], z = sc.zoom || 1.16;
@@ -546,14 +546,36 @@ function camFor(sc) {
   }
   return { x: W / 2, y: H / 2, z: sc.zoom || 1 };
 }
+const SMOOTH = () => (S.camera ?? (S.style === 'toon' ? 'smooth' : 'cuts')) === 'smooth';   // toon: one continuous camera by default
 function camera(sc, tt) {
-  if (sc.shot || sc.hardCut) { const c = camFor(sc); return { x: c.x, y: c.y, z: c.z * (1 + 0.018 * eo(tt / sc.dur)) }; }
-  const prev = sc.i > 0 ? camFor(S.scenes[sc.i - 1]) : camFor(sc);
-  const cur = camFor(sc);
-  const k = eio(tt / 0.45);
-  const z = lerp(prev.z, cur.z, k) * (1 + 0.012 * eo(tt / sc.dur));
-  return { x: lerp(prev.x, cur.x, k), y: lerp(prev.y, cur.y, k), z };
+  const smooth = SMOOTH();
+  if ((sc.shot || sc.hardCut) && !smooth) { const c = camFor(sc, tt); return { x: c.x, y: c.y, z: c.z * (1 + 0.018 * eo(tt / sc.dur)) }; }
+  const prev = sc.i > 0 ? camFor(S.scenes[sc.i - 1]) : camFor(sc, 0);
+  const cur = camFor(sc, tt);
+  const md = sc.camMove ?? (smooth ? 0.75 : 0.45);
+  const k = eio(tt / md);
+  let x = lerp(prev.x, cur.x, k), y = lerp(prev.y, cur.y, k), z = lerp(prev.z, cur.z, k);
+  if (smooth) {                                   // one continuous camera: slow breathing drift, no cuts
+    const T = sc.t0 + tt;
+    x += Math.sin(T * 0.8) * 6 + Math.sin(T * 2.3) * 2; y += Math.sin(T * 0.95 + 1.3) * 5;
+    z *= 1 + 0.018 * Math.sin(T * 0.45);
+  } else z *= 1 + 0.012 * eo(tt / sc.dur);
+  return { x, y, z };
 }
+
+// motion blur: average a few sub-frames inside the shutter (looks like a real camera)
+let ACC = null;
+window.renderFrame = function (t, n = 1, shutter = 0.5, fps = 30) {
+  if (n <= 1) { window.drawFrame(t); return cv; }
+  if (!ACC) { ACC = document.createElement('canvas'); ACC.width = W; ACC.height = H; }
+  const a = ACC.getContext('2d');
+  a.globalAlpha = 1; a.clearRect(0, 0, W, H);
+  for (let k = 0; k < n; k++) {
+    window.drawFrame(t + (k / (n - 1) - 0.5) * shutter / fps);
+    a.globalAlpha = 1 / (k + 1); a.drawImage(cv, 0, 0);
+  }
+  return ACC;
+};
 
 // ---------- frame ----------
 window.drawFrame = function (t) {
@@ -576,7 +598,7 @@ window.drawFrame = function (t) {
   g.save();
   g.translate(W / 2 + sx, H / 2 + sy); g.scale(cam.z, cam.z); g.translate(-cam.x, -cam.y);
   // set (toon) or plain floor line
-  if (!(typeof drawSet === 'function' && drawSet(sc))) {
+  if (!(typeof drawSet === 'function' && drawSet(sc, tt))) {
     g.strokeStyle = PAL.ink; g.lineWidth = 6; g.lineCap = 'round';
     g.beginPath(); g.moveTo(-400, FLOOR + 14); g.lineTo(W + 400, FLOOR + 14); g.stroke();
   }
@@ -588,7 +610,11 @@ window.drawFrame = function (t) {
   for (const p of sc.keptProps) propDraw(p, sc, tt, true);
   for (const p of sc.ownProps) if (p.behind) propDraw(p, sc, tt, false);
   const pos = {};
-  for (const [id, c] of Object.entries(S.cast)) {
+  // characters marked "back" (behind a counter) first, then the counter, then everyone else
+  const order = Object.entries(S.cast).sort((a, b) => (b[1].back ? 1 : 0) - (a[1].back ? 1 : 0));
+  let frontDone = false;
+  for (const [id, c] of order) {
+    if (!c.back && !frontDone) { frontDone = true; if (typeof drawSetFront === 'function') drawSetFront(sc); }
     const st = sc.state[id];
     if (!st.show) continue;
     const alpha = sc.focus && sc.focus !== id && sc.dim !== false ? 0.3 : 1;
@@ -602,7 +628,7 @@ window.drawFrame = function (t) {
       g.restore();
     }
   }
-  if (typeof drawSetFront === 'function') drawSetFront(sc);
+  if (!frontDone && typeof drawSetFront === 'function') drawSetFront(sc);
   for (const p of sc.ownProps) if (!p.behind) propDraw(p, sc, tt, false);
   for (const sp of sc.stamps || []) stampDraw(sp, sc, tt);
   g.restore();
@@ -628,7 +654,7 @@ window.drawFrame = function (t) {
   for (const cd of sc.cards || []) cardsDraw(cd, sc, tt, capBottom + 24);
   endDraw(sc, tt, capBottom);
   // scene transition: quick white wipe flash at cuts
-  if (sc.i > 0 && tt < 0.08 && sc.cut !== false && !sc.shot) { g.fillStyle = '#fff'; g.globalAlpha = 0.35 * (1 - tt / 0.08); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+  if (sc.i > 0 && tt < 0.08 && sc.cut !== false && !sc.shot && !SMOOTH()) { g.fillStyle = '#fff'; g.globalAlpha = 0.35 * (1 - tt / 0.08); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
 };
 
 // ---------- audio events (single source of timing truth) ----------
@@ -637,7 +663,11 @@ function buildEvents(st) {
   const add = (t, s, v = 1) => ev.push({ t: +t.toFixed(3), s, v });
   for (const sc of st.scenes) {
     const T = sc.t0;
-    if (sc.i > 0 && sc.cut !== false && !sc.shot) add(T, 'whoosh', 0.55);
+    if (sc.i > 0 && sc.cut !== false && !sc.shot && !SMOOTH()) add(T, 'whoosh', 0.55);
+    if (sc.i > 0 && SMOOTH()) {                    // fast camera travel gets a swish
+      const a = camFor(st.scenes[sc.i - 1]), b = camFor(sc, 0.75);
+      if (Math.abs(a.x - b.x) > 0.45 * W) add(T + 0.12, 'swish', 0.6);
+    }
     if (sc.line && typeof lineTimes === 'function') lineTimes(sc).forEach(tc => add(T + tc, 'blip', 0.42));
     if (sc.text) add(T + Math.max(0, textAt(sc)), 'pop', 0.5);
     if (sc.hl) add(T + (sc.hlAt ?? 0.35), 'pop2', 0.7);

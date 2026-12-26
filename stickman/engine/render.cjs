@@ -3,7 +3,7 @@
 //
 //   node render.cjs story.json --out video.mp4            full 1080x1920 30fps video + sound
 //   node render.cjs story.json --sheet sheet.jpg --fps 3  quick preview: one image with frames
-//   options: --from <s> --to <s> --fps <n> --cols <n> --tw <tile px> --at <t1,t2,..> --no-audio --quality <0-1>
+//   options: --from <s> --to <s> --fps <n> --cols <n> --tw <tile px> --at <t1,t2,..> --blur <subframes> --no-audio --quality <0-1>
 const { chromium } = require('playwright');
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -57,10 +57,11 @@ function run(cmd, a) {
       '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(fps), silent],
       { stdio: ['pipe', 'inherit', 'inherit'] });
   }
+  const blur = +opt('blur', sheet ? 1 : (story.motionBlur ?? (story.style === 'toon' ? 4 : 1)));
   const t0 = Date.now();
   for (let i = 0; i < n; i++) {
     const t = at ? at[i] : from + i / fps;
-    const b64 = await page.evaluate(([t, q]) => { window.drawFrame(t); return document.getElementById('c').toDataURL('image/jpeg', q).split(',')[1]; }, [t, quality]);
+    const b64 = await page.evaluate(([t, q, n, f]) => window.renderFrame(t, n, 0.5, f).toDataURL('image/jpeg', q).split(',')[1], [t, quality, blur, fps]);
     if (!ff.stdin.write(Buffer.from(b64, 'base64'))) await new Promise(r => ff.stdin.once('drain', r));
     if (i % 90 === 0) process.stdout.write(`  frame ${i}/${n}\r`);
   }
