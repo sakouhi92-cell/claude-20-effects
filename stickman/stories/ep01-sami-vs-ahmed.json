@@ -1,0 +1,333 @@
+{
+ "title": "سامي ضدّ أحمد: الحلقة 1",
+ "badge": "الحلقة 1",
+ "music": "playful",
+ "cast": {
+  "sami": {
+   "name": "سامي",
+   "color": "#E5484D",
+   "acc": [
+    "cap"
+   ],
+   "x": 0.5,
+   "dir": -1
+  },
+  "ahmed": {
+   "name": "أحمد",
+   "color": "#25A244",
+   "acc": [
+    "glasses",
+    "hair"
+   ],
+   "x": 0.28,
+   "dir": 1,
+   "show": false
+  }
+ },
+ "scenes": [
+  {
+   "dur": 3.4,
+   "mood": "sad",
+   "text": "شريت 500 قطعة وكونت مسخّن…",
+   "hl": "وتسكّر قبل أوّل بيعة؟",
+   "actors": {
+    "sami": {
+     "pose": "sit",
+     "x": 0.42
+    }
+   },
+   "props": [
+    {
+     "e": "📦",
+     "at": "sami",
+     "dx": 230,
+     "anim": "rain",
+     "n": 7,
+     "perRow": 3,
+     "size": 105,
+     "t": 0.0,
+     "gap": 0.07
+    }
+   ],
+   "stamps": [
+    {
+     "text": "الكونت تسكّر 🚫",
+     "at": 0.5,
+     "y": 0.4,
+     "t": 1.5
+    }
+   ],
+   "fx": [
+    {
+     "k": "shake",
+     "t": 1.5,
+     "d": 0.35,
+     "a": 18
+    },
+    {
+     "k": "flash",
+     "c": "#E5484D",
+     "t": 1.5,
+     "d": 0.3
+    }
+   ],
+   "hlAt": 0.5,
+   "textSize": 84
+  },
+  {
+   "dur": 3.0,
+   "text": "زوز صحاب… نفس المنتوج",
+   "hl": "ونفس الفلوس 💰",
+   "split": true,
+   "labels": true,
+   "actors": {
+    "sami": {
+     "pose": "wave",
+     "x": 0.7
+    },
+    "ahmed": {
+     "pose": "wave",
+     "show": true
+    }
+   },
+   "props": [
+    {
+     "e": "🔪",
+     "x": 0.5,
+     "y": 0.39,
+     "anim": "spin",
+     "size": 120,
+     "t": 0.6,
+     "sfx": "sparkle"
+    }
+   ]
+  },
+  {
+   "dur": 4.0,
+   "focus": "sami",
+   "text": "سامي: شرى كونت مسخّن 💸",
+   "hl": "وكومندا 500 قطعة مرّة وحدة",
+   "actors": {
+    "sami": {
+     "pose": "happy",
+     "say": "باش نولّي مليونير 🤑",
+     "sayAt": 0.3
+    }
+   },
+   "props": [
+    {
+     "e": "💸",
+     "at": "sami",
+     "y": 0.5,
+     "anim": "float",
+     "n": 5,
+     "gap": 0.22,
+     "size": 90,
+     "t": 0.2,
+     "spread": 160,
+     "rise": 260
+    },
+    {
+     "e": "📦",
+     "at": "sami",
+     "dx": 40,
+     "anim": "rain",
+     "n": 9,
+     "perRow": 3,
+     "size": 92,
+     "t": 1.3,
+     "keep": true,
+     "behind": true
+    }
+   ]
+  },
+  {
+   "dur": 3.8,
+   "focus": "ahmed",
+   "text": "أحمد: كومندا 5 قطع برك…",
+   "hl": "وجرّبهم قبل كل شي",
+   "actors": {
+    "ahmed": {
+     "pose": "work",
+     "hold": "🔪",
+     "say": "يخدم؟ 🤔",
+     "sayAt": 0.5
+    },
+    "sami": {
+     "pose": "proud"
+    }
+   },
+   "props": [
+    {
+     "e": "📦",
+     "at": "ahmed",
+     "dx": -160,
+     "anim": "drop",
+     "n": 1,
+     "size": 100,
+     "t": 0.2
+    },
+    {
+     "e": "✅",
+     "at": "ahmed",
+     "dx": 140,
+     "y": 0.47,
+     "anim": "pop",
+     "size": 130,
+     "t": 2.4,
+     "sfx": "ding"
+    }
+   ]
+  },
+  {
+   "dur": 1.9,
+   "focus": "sami",
+   "text": "سامي يطلق إعلان كبير 🚀",
+   "actors": {
+    "sami": {
+     "pose": "phone",
+     "hold": "📱"
+    }
+   },
+   "props": [
+    {
+     "e": "🚀",
+     "at": "sami",
+     "dx": -120,
+     "y": 0.34,
+     "anim": "fly",
+     "from": [
+      0.62,
+      0.62
+     ],
+     "dur": 0.8,
+     "size": 110,
+     "t": 0.3
+    }
+   ]
+  },
+  {
+   "dur": 2.7,
+   "focus": "sami",
+   "mood": "tense",
+   "text": "بعد يومين…",
+   "actors": {
+    "sami": {
+     "pose": "shock"
+    }
+   },
+   "stamps": [
+    {
+     "text": "الكونت تسكّر 🚫",
+     "at": "sami",
+     "y": 0.5,
+     "t": 0.45
+    }
+   ],
+   "fx": [
+    {
+     "k": "shake",
+     "t": 0.45,
+     "d": 0.4,
+     "a": 20
+    },
+    {
+     "k": "flash",
+     "c": "#E5484D",
+     "t": 0.45,
+     "d": 0.32
+    },
+    {
+     "k": "tint",
+     "c": "#E5484D",
+     "t": 0.5,
+     "a": 0.07
+    }
+   ]
+  },
+  {
+   "dur": 4.8,
+   "focus": "ahmed",
+   "mood": "happy",
+   "text": "أحمد: فيديو وإعلان صغير",
+   "hl": "بـ 10 دينارات في النهار",
+   "actors": {
+    "ahmed": {
+     "pose": "phone",
+     "hold": "📱"
+    },
+    "sami": {
+     "pose": "sit"
+    }
+   },
+   "cards": [
+    {
+     "text": "📦 طلبية جديدة",
+     "x": 0.62,
+     "n": 5,
+     "gap": 0.55,
+     "t": 1.0
+    }
+   ],
+   "cam": {
+    "x": 0.5,
+    "z": 1
+   }
+  },
+  {
+   "dur": 3.4,
+   "mood": "happy",
+   "text": "الفرق؟",
+   "hl": "جرّب قبل ما تكبّر ✅",
+   "split": true,
+   "labels": true,
+   "actors": {
+    "sami": {
+     "pose": "sit"
+    },
+    "ahmed": {
+     "pose": "happy"
+    }
+   },
+   "props": [
+    {
+     "e": "📦",
+     "at": "ahmed",
+     "dx": -120,
+     "anim": "float",
+     "n": 4,
+     "gap": 0.35,
+     "size": 80,
+     "t": 0.6,
+     "y": 0.6,
+     "rise": 240,
+     "spread": 60
+    }
+   ]
+  },
+  {
+   "dur": 4.2,
+   "mood": "happy",
+   "clear": true,
+   "text": "تحب تبدا صحيح؟ ابعثلي كلمة",
+   "actors": {
+    "sami": {
+     "pose": "facepalm",
+     "x": 0.85,
+     "scale": 0.9
+    },
+    "ahmed": {
+     "pose": "pointUp",
+     "x": 0.16,
+     "scale": 0.9
+    }
+   },
+   "end": {
+    "cta": "START",
+    "sub": "وتابعني… الحلقة الجاية نوريك كيفاش تلقى منتوج فيه طلب في تونس",
+    "handle": "@sakouhiwael",
+    "t": 0.45
+   }
+  }
+ ]
+}
